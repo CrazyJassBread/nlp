@@ -1,0 +1,20 @@
+.vscode/
+
+.idea/
+
+# Ignore 
+nanoGPT/
+
+# Ignore all .pyc files
+*.pyc
+*.pyo
+__pycache__/
+
+# Ignore all .pt files (PyTorch model files)
+*.pt
+
+# Ignore all the virtual environment directory
+venv/
+.venv/
+env/
+ENV/
