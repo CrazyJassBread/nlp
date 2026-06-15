@@ -1,7 +1,11 @@
-.venv
-\venv
-__pycache__
-.ipynb_checkpoints
+.vscode/
+
+.idea/
+
+# Ignore 
+nanoGPT/
+
+# Ignore all .pyc files
 *.pyc
 *.pyo
 *.pyd
@@ -10,3 +14,5 @@ __pycache__
 .DS_Store
 logs
 checkpoints
+
+.vscode/

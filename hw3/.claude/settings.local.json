@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 *)",
+      "Bash(python *)",
+      "Bash(D:/code/nlp/hw3/.venv/Scripts/pip.exe install *)"
+    ]
+  }
+}
