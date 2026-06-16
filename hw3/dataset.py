@@ -13,9 +13,11 @@ class Vocab:
         self.size = len(self.w2i)
 
     def encode(self, tokens: list[str]) -> list[int]:
+        # 依照 w2i 的映射，将输入的 token 列表转换为对应的 ID 列表，未登录词使用 unk_id
         return [self.w2i.get(t, Config.unk_id) for t in tokens]
 
     def decode(self, ids: list[int]) -> list[str]:
+        # 同理，依照 i2w，将输入的 ID 列表转化回对应得 Token 列表
         words = []
         for idx in ids:
             w = self.i2w.get(str(idx), "<UNK>")
@@ -32,7 +34,7 @@ class TranslationDataset(Dataset):
         self.pairs = []
         with open(filepath, "r", encoding="utf-8") as f:
             for line in f:
-                parts = line.strip().split("\t")
+                parts = line.strip().split("\t") # 
                 if len(parts) != 2:
                     continue
                 en_tokens = parts[0].split()
@@ -62,6 +64,7 @@ def make_collate_fn(direction='en2cn'):
         src_max_len = max(len(x) for x in src_batch)
         tgt_max_len = max(len(x) for x in tgt_batch)
 
+        # 使用 0 作为填充，让一个 batch 内的序列长度一致
         src_padded = [x + [Config.pad_id] * (src_max_len - len(x)) for x in src_batch]
         tgt_padded = [x + [Config.pad_id] * (tgt_max_len - len(x)) for x in tgt_batch]
 

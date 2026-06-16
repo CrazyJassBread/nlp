@@ -62,7 +62,7 @@ def validate(model, loader, criterion, device):
     return total_loss / len(loader)
 
 
-def plot_losses(train_losses, valid_losses, save_path="loss_curve.png"):
+def plot_losses(train_losses, valid_losses, save_path=Config.loss_plot_path):
     plt.figure(figsize=(10, 5))
     plt.plot(train_losses, label="Train Loss")
     plt.plot(valid_losses, label="Valid Loss")
@@ -128,11 +128,12 @@ def main():
                 'epoch': epoch,
             }, cfg.checkpoint_path)
             print(f"  -> Saved best model (valid loss: {valid_loss:.4f})")
-        else:
-            patience_counter += 1
-            if patience_counter >= cfg.patience:
-                print(f"Early stopping at epoch {epoch}")
-                break
+        # 先去掉早停，看看训练曲线
+        # else:
+        #     patience_counter += 1
+        #     if patience_counter >= cfg.patience:
+        #         print(f"Early stopping at epoch {epoch}")
+        #         break
 
     plot_losses(train_losses, valid_losses)
     print(f"Training complete. Best valid loss: {best_valid_loss:.4f}")

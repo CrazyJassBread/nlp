@@ -18,7 +18,7 @@ class Config:
     pad_id: int = 0
     bos_id: int = 1
     eos_id: int = 2
-    unk_id: int = 3
+    unk_id: int = 3 # Added unk_id for unknown tokens
 
     # Model architecture
     d_model: int = 256
@@ -41,4 +41,5 @@ class Config:
     device: str = field(default_factory=lambda: "cuda" if torch.cuda.is_available() else "cpu")
 
     # Checkpoint
-    checkpoint_path: str = "best_model.pt"
+    checkpoint_path: str = "results/best_model.pt"
+    loss_plot_path: str = "results/loss_plot.png"

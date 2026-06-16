@@ -16,3 +16,5 @@ logs
 checkpoints
 
 .vscode/
+
+hw1/glove/

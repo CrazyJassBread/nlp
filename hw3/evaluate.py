@@ -1,6 +1,7 @@
 import argparse
 import re
 import torch
+from tqdm import tqdm
 from nltk.translate.bleu_score import corpus_bleu, SmoothingFunction
 from config import Config
 from dataset import build_dataloaders
@@ -22,13 +23,16 @@ def detokenize_cn(tokens):
 
 @torch.no_grad()
 def evaluate_bleu(model, loader, src_vocab, tgt_vocab, cfg, direction='en2cn',
-                  beam_size=5, use_beam=True, max_len=50):
+                  beam_size=3, use_beam=True, max_len=50):
     """Compute corpus-level BLEU score."""
     model.eval()
     references = []
     hypotheses = []
 
     detokenize_tgt = detokenize_cn if direction == 'en2cn' else detokenize_en
+
+    total = len(loader.dataset)
+    pbar = tqdm(total=total, desc=f"Evaluating {direction}", unit="sent")
 
     for src, tgt_in, tgt_out in loader:
         src_mask = make_src_mask(src, cfg.pad_id)
@@ -70,16 +74,21 @@ def evaluate_bleu(model, loader, src_vocab, tgt_vocab, cfg, direction='en2cn',
 
             references.append([ref_tokens])
             hypotheses.append(hyp_tokens)
+            pbar.update(1)
 
+    pbar.close()
     smoothie = SmoothingFunction().method1
-    bleu = corpus_bleu(references, hypotheses, smoothing_function=smoothie)
-    return bleu, references, hypotheses
+    bleu1 = corpus_bleu(references, hypotheses, weights=(1, 0, 0, 0), smoothing_function=smoothie)
+    bleu2 = corpus_bleu(references, hypotheses, weights=(0.5, 0.5, 0, 0), smoothing_function=smoothie)
+    bleu3 = corpus_bleu(references, hypotheses, weights=(0.333, 0.333, 0.333, 0), smoothing_function=smoothie)
+    bleu4 = corpus_bleu(references, hypotheses, weights=(0.25, 0.25, 0.25, 0.25), smoothing_function=smoothie)
+    return bleu1, bleu2, bleu3, bleu4, references, hypotheses
 
 
 def main():
     parser = argparse.ArgumentParser(description='Evaluate Transformer with BLEU')
     parser.add_argument('--direction', type=str, default='both', choices=['en2cn', 'cn2en', 'both'])
-    parser.add_argument('--beam_size', type=int, default=5)
+    parser.add_argument('--beam_size', type=int, default=3)
     parser.add_argument('--greedy', action='store_true')
     parser.add_argument('--checkpoint', type=str, default=None)
     args = parser.parse_args()
@@ -105,12 +114,16 @@ def main():
             model.load_state_dict(checkpoint)
         print("Model loaded.")
 
-        bleu, references, hypotheses = evaluate_bleu(
+        bleu1, bleu2, bleu3, bleu4, references, hypotheses = evaluate_bleu(
             model, test_loader, src_vocab, tgt_vocab, cfg,
             direction=direction, beam_size=args.beam_size, use_beam=use_beam
         )
 
-        print(f"\n{direction} Corpus BLEU: {bleu*100:.2f}")
+        print(f"\n{direction} Corpus BLEU Scores:")
+        print(f"  BLEU-1: {bleu1*100:.2f}")
+        print(f"  BLEU-2: {bleu2*100:.2f}")
+        print(f"  BLEU-3: {bleu3*100:.2f}")
+        print(f"  BLEU-4: {bleu4*100:.2f}")
 
         print(f"\nSample translations (first 5):")
         print("-" * 80)
