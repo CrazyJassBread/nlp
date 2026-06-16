@@ -1,0 +1,46 @@
+% ═════════════════════════════════════════════
+\section{TextCNN 模型框架}
+% ═════════════════════════════════════════════
+
+\begin{frame}{TextCNN 整体架构}
+  \begin{center}
+  \begin{tikzpicture}[
+    node distance=0.45cm and 0.6cm,
+    box/.style={rectangle, draw, rounded corners, minimum width=2.2cm, minimum height=0.7cm, align=center, font=\small},
+    arr/.style={-{Stealth[length=5pt]}, thick},
+  ]
+    \node[box, fill=blue!12]                       (input)  {输入 tokens\\$[B,\; L]$};
+    \node[box, fill=green!12, below=of input]       (embed)  {词嵌入层\\$[B,\; L,\; D]$};
+    \node[box, fill=orange!12, below left=0.45cm and 1.0cm of embed] (conv3) {Conv $k{=}3$\\MaxPool};
+    \node[box, fill=orange!12, below=0.45cm of embed]                (conv4) {Conv $k{=}4$\\MaxPool};
+    \node[box, fill=orange!12, below right=0.45cm and 1.0cm of embed] (conv5) {Conv $k{=}5$\\MaxPool};
+    \node[box, fill=red!10, below=0.6cm of conv4]   (concat) {拼接 \& Dropout};
+    \node[box, fill=purple!12, below=of concat]      (fc)     {全连接 $\rightarrow$ Softmax};
+
+    \draw[arr] (input) -- (embed);
+    \draw[arr] (embed) -| (conv3);
+    \draw[arr] (embed) -- (conv4);
+    \draw[arr] (embed) -| (conv5);
+    \draw[arr] (conv3) |- (concat);
+    \draw[arr] (conv4) -- (concat);
+    \draw[arr] (conv5) |- (concat);
+    \draw[arr] (concat) -- (fc);
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{核心思想：基于词嵌入的一维卷积}
+  \begin{itemize}
+    \item 输入句子：$x = [x_1, x_2, \dots, x_L]$，其中 $x_i \in \mathbb{R}^{D}$
+    \item 卷积核 $w \in \mathbb{R}^{k \times D}$ 在 $k$-gram 窗口上滑动：
+    \begin{equation*}
+      c_j = \text{ReLU}\!\Bigl(w \cdot x_{j:j+k-1} + b\Bigr)
+    \end{equation*}
+    \item Max-over-time 池化提取最显著特征：
+    \begin{equation*}
+      \hat{c} = \max(c_1, c_2, \dots, c_{L-k+1})
+    \end{equation*}
+    \item 多种卷积核宽度（$k=3,4,5$）分别捕获不同 $n$-gram 模式
+    \item 拼接后的特征向量送入全连接分类器
+  \end{itemize}
+\end{frame}

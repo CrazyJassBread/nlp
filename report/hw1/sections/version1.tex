@@ -1,0 +1,49 @@
+% ═════════════════════════════════════════════
+\section{Version 1：基线 TextCNN}
+% ═════════════════════════════════════════════
+
+\begin{frame}{Version 1 --- 模型配置}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{网络结构}
+      \begin{itemize}
+        \item 嵌入维度：32
+        \item 每种尺寸卷积核数：164
+        \item 卷积核尺寸：3, 4, 5
+        \item Dropout：0.3
+        \item 分类器：单层全连接
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{训练设置}
+      \begin{itemize}
+        \item 优化器：Adam（$lr=10^{-3}$）
+        \item 批大小：128
+        \item 序列长度：35（95 分位）
+        \item 词嵌入：从零训练
+        \item 学习率调度：ReduceLROnPlateau
+        \item 早停耐心：8 轮
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.5em}
+  \textbf{数据：} 词表大小 17{,}838 \quad $|$ \quad 训练集 8{,}544 \quad $|$ \quad 验证集 1{,}101 \quad $|$ \quad 测试集 2{,}210
+\end{frame}
+
+\begin{frame}{Version 1 --- 问题诊断}
+  \begin{block}{过拟合现象}
+    \begin{itemize}
+      \item \texttt{train\_loss}：1.63 $\rightarrow$ 0.74，但 \texttt{valid\_loss} 停滞在 1.50 附近
+      \item \texttt{valid\_acc} 在第 6 轮后趋于 $\sim$36\%
+    \end{itemize}
+  \end{block}
+
+  \begin{alertblock}{根本原因}
+    \begin{enumerate}
+      \item \textbf{词嵌入从零训练} --- 17{,}838 $\times$ 32 = 570K 嵌入参数，仅 8{,}544 个样本
+      \item \textbf{正则化不足} --- 无权重衰减、无 BatchNorm
+      \item \textbf{序列长度偏短} --- max\_len=35 可能截断关键情感词
+      \item \textbf{分类器过浅} --- 单层全连接层表达能力有限
+    \end{enumerate}
+  \end{alertblock}
+\end{frame}

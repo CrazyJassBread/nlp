@@ -1,0 +1,60 @@
+% ═════════════════════════════════════════════
+\section{实验结果}
+% ═════════════════════════════════════════════
+
+\begin{frame}{实验结果对比}
+  \begin{table}
+    \centering
+    \begin{tabular}{lccc}
+      \toprule
+      & \textbf{最优 Dev Acc} & \textbf{Test Acc} & \textbf{Test Loss} \\
+      \midrule
+      Version 1（基线） & 36.33\% & 38.42\% & 1.4971 \\
+      Version 2（改进） & 44.41\% & 44.43\% & 1.4735 \\
+      \midrule
+      \textbf{提升} & +8.08\% & +6.01\% & $-$0.0236 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+
+  \vspace{0.8em}
+
+  \begin{itemize}
+    \item Version 2 达到 \textbf{44.43\%} 测试准确率，相对基线提升 \textbf{15.6\%}
+    \item GloVe 词嵌入贡献最大（语义先验 + 更好的泛化能力）
+    \item BatchNorm + AdamW + 梯度裁剪稳定训练并减少过拟合
+    \item 更深的分类器头（FC$\rightarrow$256$\rightarrow$FC）捕获更复杂的特征交互
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{训练动态：Version 1 vs.\ Version 2}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Version 1（基线）}
+      \begin{itemize}
+        \item 早停轮次：第 19 轮
+        \item 训练 loss 下降但验证 loss 平坦
+        \item 明显的过拟合模式
+        \item 准确率在 $\sim$36\% 处平台期
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Version 2（改进）}
+      \begin{itemize}
+        \item 早停轮次：第 16 轮
+        \item 训练-验证 loss 对齐更好
+        \item GloVe 提供强初始化
+        \item 准确率达到 $\sim$44\%
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.8em}
+  \begin{block}{剩余挑战}
+    \begin{itemize}
+      \item 6 类情感分类在有限数据（8{,}544 样本）下本身具有挑战性
+      \item 测试准确率（44.43\%）仍有提升空间
+      \item 未来方向：预训练语言模型（BERT）、数据增强、模型集成
+    \end{itemize}
+  \end{block}
+\end{frame}

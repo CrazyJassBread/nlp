@@ -1,0 +1,59 @@
+% ═════════════════════════════════════════════
+\section{Version 2：改进版 TextCNN}
+% ═════════════════════════════════════════════
+
+\begin{frame}{Version 2 --- 改进对比}
+  \begin{table}
+    \centering\small
+    \begin{tabular}{lcc}
+      \toprule
+      \textbf{组件} & \textbf{Version 1} & \textbf{Version 2} \\
+      \midrule
+      词嵌入           & 从零训练（32 维） & GloVe 预训练（100 维） \\
+      序列长度     & 35   & 40 \\
+      每种卷积核数    & 164  & 200 \\
+      卷积层         & 仅 Conv2d & Conv2d + BatchNorm2d \\
+      分类器          & 单层全连接 & FC(256) + ReLU + FC \\
+      优化器           & Adam（$10^{-3}$） & AdamW（$5{\times}10^{-4}$，wd=$10^{-4}$） \\
+      梯度裁剪   & 无   & 有（$\|g\| \le 3.0$） \\
+      批大小          & 128  & 64 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+\begin{frame}{Version 2 --- 架构细节}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{卷积模块}
+      \begin{itemize}
+        \item 每个卷积分支：Conv2d $\rightarrow$ BatchNorm2d $\rightarrow$ ReLU
+        \item BatchNorm 稳定训练并起到正则化作用
+        \item 每种卷积核 200 个
+      \end{itemize}
+      \vspace{0.5em}
+      \textbf{分类器头部}
+      \begin{itemize}
+        \item Linear(600, 256) $\rightarrow$ ReLU $\rightarrow$ Dropout
+        \item Linear(256, 类别数)
+        \item 更深的头部捕获非线性特征交互
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{正则化策略}
+      \begin{itemize}
+        \item AdamW 权重衰减（$10^{-4}$）
+        \item Dropout：0.3（卷积后 + 全连接中）
+        \item 梯度裁剪（$\max\_norm=3.0$）
+        \item 基于 dev loss 的早停
+      \end{itemize}
+      \vspace{0.5em}
+      \textbf{数据划分策略}
+      \begin{itemize}
+        \item \textbf{train} $\rightarrow$ 训练模型
+        \item \textbf{dev} $\rightarrow$ 模型选择、学习率调度、早停
+        \item \textbf{test} $\rightarrow$ 仅最终评估
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}

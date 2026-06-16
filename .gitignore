@@ -18,3 +18,5 @@ checkpoints
 .vscode/
 
 hw1/glove/
+
+# rm -f main.aux main.log main.nav main.out main.snm main.toc main.vrb main.fdb_latexmk main.fls 每次编译完记得清理一下生成的文件，保持目录整洁

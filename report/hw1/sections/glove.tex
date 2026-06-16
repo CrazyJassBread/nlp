@@ -1,0 +1,31 @@
+% ═════════════════════════════════════════════
+\section{GloVe 预训练词向量}
+% ═════════════════════════════════════════════
+
+\begin{frame}{GloVe 预训练词向量}
+  \begin{block}{什么是 GloVe？}
+    Global Vectors for Word Representation（Pennington 等, 2014）\\
+    基于 Wikipedia + Gigaword 共 60 亿 token 预训练，捕获全局共现统计信息。
+  \end{block}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{实验配置}
+      \begin{itemize}
+        \item GloVe 6B，100 维
+        \item 词表命中率：\textbf{97.4\%}（17{,}369 / 17{,}838）
+        \item OOV 词：随机初始化（$\sigma=0.1$）
+        \item 训练时微调嵌入
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{相比随机初始化的优势}
+      \begin{enumerate}
+        \item \textbf{语义先验} --- ``good'' 和 ``great'' 等词在向量空间中天然接近
+        \item \textbf{更丰富的表示} --- 40 万词预训练的 100 维 vs.\ 随机 32 维
+        \item \textbf{更好的泛化} --- 利用远超 8{,}544 训练样本的外部语料
+        \item \textbf{更快的收敛} --- 热启动减少所需训练轮数
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
