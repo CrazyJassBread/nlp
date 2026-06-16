@@ -1,6 +1,0 @@
-\beamer@sectionintoc {1}{TextCNN 模型框架}{3}{0}{1}
-\beamer@sectionintoc {2}{Version 1：基线 TextCNN}{6}{0}{2}
-\beamer@sectionintoc {3}{Version 2：改进版 TextCNN}{9}{0}{3}
-\beamer@sectionintoc {4}{GloVe 预训练词向量}{12}{0}{4}
-\beamer@sectionintoc {5}{实验结果}{14}{0}{5}
-\beamer@sectionintoc {6}{参考文献}{17}{0}{6}
